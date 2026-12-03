@@ -1,0 +1,92 @@
+/* ============================================================
+   Case page v2 (prototype). Loaded after site.css, on work pages whose
+   <body> has class "case-v2". Everything is scoped to that class so the
+   other case pages are untouched.
+   1. One opening band: title | description | credits
+   2. Edge-to-edge visuals with a tight gutter, square corners
+   3. Story notes compressed into three short columns after the work
+   4. A full-bleed "next project" panel
+   5. Small live touches: letter-by-letter title, Tel Aviv clock, copy email
+   ============================================================ */
+body.case-v2{--serif:"Newsreader",Georgia,"Times New Roman",serif;--gut:clamp(6px,.7vw,10px)}
+
+/* no grey stage: the page is one flat surface, the work carries the colour */
+body.case-v2 main::before{display:none}
+
+/* ---------- 1. opening band ---------- */
+body.case-v2 .c-open.v2-band{
+  display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3fr);
+  gap:clamp(24px,3vw,48px);align-items:start;text-align:left;
+  padding:clamp(28px,4vw,56px) 0 clamp(40px,5vw,72px)}
+body.case-v2 .c-open .crumb{justify-content:flex-start;margin:0 0 clamp(14px,1.6vw,22px);font-family:inherit;text-transform:none;letter-spacing:0;font-size:var(--t-micro)}
+body.case-v2 .c-open h1{
+  font-family:var(--serif);font-weight:300;font-style:normal;text-transform:none;font-optical-sizing:auto;
+  font-size:clamp(2.75rem,5.6vw,5.75rem);line-height:.95;letter-spacing:-.035em;
+  max-width:8ch;margin:0;text-wrap:balance}
+body.case-v2 .v2-desc{font-size:var(--t-body);line-height:1.55;max-width:48ch;padding-top:clamp(4px,.6vw,10px);text-wrap:pretty}
+body.case-v2 .v2-desc .lead{display:block;margin:0;padding:0;max-width:none;color:var(--fg);margin-bottom:.9em;font-size:var(--t-lead);line-height:1.4}
+body.case-v2 .v2-desc p+p{margin-top:.9em}
+body.case-v2 .v2-desc p{color:var(--dim)}
+body.case-v2 .v2-credits{display:flex;flex-direction:column;gap:14px;font-size:var(--t-meta);line-height:1.45;padding-top:clamp(4px,.6vw,10px)}
+body.case-v2 .v2-credits dt{color:var(--fg);font-weight:500}
+body.case-v2 .v2-credits dd{margin:2px 0 0;color:var(--dim)}
+
+/* ---------- 2. visuals ---------- */
+body.case-v2 .v2-gallery{display:grid;grid-template-columns:1fr 1fr;gap:var(--gut);margin:0 0 clamp(56px,8vw,120px)}
+body.case-v2 .v2-gallery figure{grid-column:span 2;margin:0}
+body.case-v2 .v2-gallery figure.half{grid-column:span 1}
+body.case-v2 .v2-gallery .fm{display:block;overflow:hidden;border-radius:0;background:var(--faint)}
+body.case-v2 .v2-gallery figure.half .fm{aspect-ratio:4/5}
+body.case-v2 .v2-gallery img{display:block;width:100%;height:100%;object-fit:cover}
+body.case-v2 .v2-gallery figcaption{font-size:var(--t-micro);line-height:1.45;color:var(--dim);padding:8px 0 calc(18px - var(--gut));max-width:64ch}
+/* media wipes open from below and settles from a slight zoom (js/case-v2.js adds .v2-rv / .in) */
+.mo body.case-v2 .v2-gallery figure.v2-rv .fm{clip-path:inset(100% 0 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+.mo body.case-v2 .v2-gallery figure.v2-rv img{transform:scale(1.12);transition:transform 1.2s var(--ease-out)}
+.mo body.case-v2 .v2-gallery figure.v2-rv figcaption{opacity:0;transition:opacity .5s ease .4s}
+.mo body.case-v2 .v2-gallery figure.v2-rv.in .fm{clip-path:inset(0 0 0 0)}
+.mo body.case-v2 .v2-gallery figure.v2-rv.in img{transform:none}
+.mo body.case-v2 .v2-gallery figure.v2-rv.in figcaption{opacity:1}
+
+/* ---------- 3. notes after the work ---------- */
+body.case-v2 .v2-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);
+  border-top:1px solid var(--line);padding-top:clamp(22px,2.4vw,32px);margin-bottom:clamp(56px,8vw,110px)}
+body.case-v2 .v2-notes h2{font-size:var(--t-meta);font-weight:500;color:var(--fg);margin-bottom:10px;font-family:inherit;letter-spacing:0;text-transform:none}
+body.case-v2 .v2-notes p{font-size:var(--t-body);line-height:1.55;color:var(--dim);max-width:42ch;text-wrap:pretty}
+
+/* ---------- 4. next project panel ---------- */
+body.case-v2 .v2-next{display:block;position:relative;overflow:hidden;isolation:isolate;color:#fff;
+  min-height:clamp(340px,62vh,720px);margin:clamp(40px,5vw,72px) 0 0;background:#111}
+body.case-v2 .v2-next::before{display:none}
+body.case-v2 .v2-next img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+  transform:scale(1.04);transition:transform 1.2s var(--ease)}
+body.case-v2 .v2-next::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.42);transition:background .6s ease}
+body.case-v2 .v2-next:hover img{transform:scale(1)}
+body.case-v2 .v2-next:hover::after{background:rgba(0,0,0,.3)}
+body.case-v2 .v2-next .l{position:absolute;top:clamp(16px,2vw,28px);left:clamp(16px,2vw,28px);font-size:var(--t-meta);color:rgba(255,255,255,.8)}
+body.case-v2 .v2-next .n{position:absolute;top:clamp(16px,2vw,28px);right:clamp(16px,2vw,28px);font-size:var(--t-meta);color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
+body.case-v2 .v2-next .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6vw;
+  font-family:var(--serif);font-weight:300;font-optical-sizing:auto;font-size:clamp(2.4rem,5.6vw,5.75rem);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+body.case-v2 .v2-next:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+
+/* ---------- 5. live touches ---------- */
+/* title letters rise one after another (built by js/case-v2.js on top of site.js's word split) */
+.mo body.case-v2 .c-open h1.split .w>span{transform:none;transition:none}
+body.case-v2 .c-open h1 .ch{display:inline-block}
+.mo body.case-v2 .c-open h1.split .ch{transform:translateY(105%);transition:transform .9s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--k) * 34ms)}
+.mo body.case-v2 .c-open h1.split.in-view .ch{transform:none}
+body.case-v2 .v2-clock{color:var(--mark);font-variant-numeric:tabular-nums}
+body.case-v2 a.v2-copied{color:var(--mark)!important}
+
+/* ---------- small screens ---------- */
+@media (max-width:1000px){
+  body.case-v2 .c-open.v2-band{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.case-v2 .c-open .v2-title{grid-column:1 / -1}
+  body.case-v2 .c-open h1{max-width:none}
+}
+@media (max-width:700px){
+  body.case-v2 .c-open.v2-band{grid-template-columns:1fr;gap:22px}
+  body.case-v2 .v2-gallery{grid-template-columns:1fr}
+  body.case-v2 .v2-gallery figure.half{grid-column:span 1}
+  body.case-v2 .v2-notes{grid-template-columns:1fr;gap:26px}
+  body.case-v2 .v2-next{min-height:56vh}
+}
