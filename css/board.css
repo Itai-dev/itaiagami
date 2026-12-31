@@ -53,7 +53,7 @@ img{display:block}
   display:grid; grid-template-columns:repeat(12,minmax(0,1fr));
   grid-auto-rows:var(--row); grid-auto-flow:dense;
   gap:var(--gap);
-  padding:calc(var(--m)*3 + 14px) var(--m) calc(var(--m)*3 + 28px);
+  padding:calc(var(--m)*3 + 14px) var(--m) calc(var(--m)*3);
 }
 .tile{
   grid-column:span var(--c,4); grid-row:span var(--r,1);
@@ -73,6 +73,9 @@ img{display:block}
 .cap .n{opacity:.38}
 .cap p{opacity:.38; text-wrap:balance; max-width:56ch; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
 .cap .verb{justify-self:end; white-space:nowrap}
+.narrow .cap{grid-template-columns:auto 1fr auto}
+.narrow .cap p{grid-column:1 / -1; grid-row:2; margin-top:3px}
+.cap{min-height:58px}
 .cap .verb::before{content:"\2198\00a0"}       /* ↘ */
 a.verb:hover{opacity:.5}
 
@@ -114,14 +117,15 @@ a.verb:hover{opacity:.5}
 .t-next .cap .verb{opacity:.38}
 
 /* ---------- the way in ---------- */
-.t-brief{border-top:1px solid var(--ink); margin-top:calc(var(--gap)*2)}
-.brief{flex:1; display:grid; grid-template-columns:1fr 2fr; grid-template-rows:auto 1fr auto; column-gap:var(--gap); row-gap:18px; padding:14px 0 0; align-items:start}
+.way{margin:0 var(--m) calc(var(--m)*3 + 40px); border-top:1px solid var(--ink)}
+.brief{display:grid; grid-template-columns:1fr 2fr; column-gap:var(--gap); row-gap:18px; padding:14px 0 0; align-items:start}
 .brief .q{grid-row:1 / span 3}
+.brief > :not(.q){grid-column:2}
 .chips{display:flex; flex-wrap:wrap; gap:8px}
 .chips button{border:1px solid var(--ink); padding:7px 11px 6px; transition:background .2s var(--out), color .2s var(--out)}
 .chips button:hover{background:rgba(17,17,17,.08)}
 .chips button[aria-pressed="true"]{background:var(--ink); color:var(--bg)}
-.brief .line{opacity:.38; align-self:end; text-transform:none; letter-spacing:0; font-size:12px}
+.brief .line{opacity:.38; text-transform:none; letter-spacing:0; font-size:12px}
 .brief .line.set{opacity:1}
 .brief .go{justify-self:start}
 
@@ -137,6 +141,7 @@ a.verb:hover{opacity:.5}
   .cap p{grid-column:1 / -1; grid-row:2; margin-top:4px}
   .brief{grid-template-columns:1fr}
   .brief .q{grid-row:auto}
+  .brief > :not(.q){grid-column:1}
   .tag{display:none}
 }
 

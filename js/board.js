@@ -35,6 +35,7 @@
       const im = new Image();
       im.alt = ''; im.decoding = 'async'; im.draggable = false;
       if (i) im.loading = 'lazy';
+      im.onerror = () => { im.style.visibility = 'hidden'; };
       im.src = SANITY + id + '.jpg?w=' + Math.max(500, w) + '&auto=format&q=75';
       stage.appendChild(im);
       return im;
