@@ -267,19 +267,29 @@ a.verb:hover{opacity:.5}
 .c1{left:5%; top:22%} .c2{left:70%; top:13%; scale:.7; animation-duration:64s}
 @keyframes cloud{from{translate:-14% 0}to{translate:18% 0}}
 
-/* ---------- the rail: projects on hangers ---------- */
-.rail{--cw:120px; background:#eceae3; cursor:grab; touch-action:pan-y}
+/* ---------- Tomo, to wear: clothes on a rail ---------- */
+.rail{--cw:120px; --gw:140px; background:linear-gradient(#eceae3 0%,#eceae3 86%,#e2dfd6 86.1%); cursor:grab; touch-action:pan-y}
 .rail.held{cursor:grabbing}
 .rail .rod{position:absolute; left:0; right:0; top:11%; height:3px; margin-top:-1px; background:var(--ink)}
-.hang{position:absolute; left:0; top:11%; width:var(--cw); display:block; transform-origin:50% 0; will-change:transform; -webkit-user-drag:none; cursor:inherit}
-.hang:focus-visible{outline:none}
+.hang{position:absolute; left:0; top:11%; width:var(--cw); display:block; transform-origin:50% 0; will-change:transform; z-index:1; pointer-events:none}
 .hanger{display:block; width:100%; height:calc(var(--cw)*.34); margin-top:calc(var(--cw)*-.05); overflow:visible}
 .hanger path{fill:none; stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
-.hang .card{display:block; width:100%; aspect-ratio:3 / 4; margin-top:-1px; background:var(--tile); overflow:hidden; box-shadow:0 16px 22px -16px rgba(17,17,17,.5); transition:transform .35s var(--out), box-shadow .35s var(--out)}
-.hang .card img{width:100%; height:100%; object-fit:cover; pointer-events:none}
-.hang .name{display:block; padding-top:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.hang:hover .card,.hang:focus-visible .card{transform:translateY(-7px) scale(1.035); box-shadow:0 26px 26px -18px rgba(17,17,17,.55)}
-.rail.held .hang .card{transform:none}
+.garm{position:absolute; left:0; top:0; width:var(--gw); aspect-ratio:200 / 220; transform-origin:50% 0; will-change:transform; cursor:grab; touch-action:pan-y; filter:drop-shadow(0 9px 8px rgba(17,17,17,.2))}
+.garm:focus-visible{outline:1px solid var(--ink); outline-offset:6px}
+.garm svg{display:block; width:100%; height:100%; overflow:visible}
+.garm .st{fill:none; stroke:rgba(0,0,0,.16); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round}
+.garm .fold{fill:none; stroke:rgba(0,0,0,.055); stroke-width:3.5; stroke-linecap:round}
+.garm .rib{fill:none; stroke:rgba(0,0,0,.2); stroke-width:6; stroke-linecap:round}
+.garm .string{fill:none; stroke:rgba(255,255,255,.8); stroke-width:2.4; stroke-linecap:round}
+.garm .print{position:absolute; left:32%; top:26%; width:36%; aspect-ratio:1; pointer-events:none}
+.garm .fc{position:relative; display:block; width:100%; aspect-ratio:1}
+.garm .fc .b{display:block; width:100%; height:100%}
+.garm .print.row{left:17%; width:66%; top:36%; aspect-ratio:auto; display:flex}
+.garm .print.row .fc{flex:1}
+.garm .name{position:absolute; left:0; right:0; top:calc(100% + 10px); text-align:center; white-space:nowrap; transition:opacity .25s var(--out)}
+.garm:not(.hung) .name{opacity:0}
+.garm.held,.rail.pulling{cursor:grabbing}
+.garm.held{filter:drop-shadow(0 22px 14px rgba(17,17,17,.24))}
 
 /* ---------- Tomo: stickers that go anywhere on the table ---------- */
 .sheet{position:absolute; right:12px; top:8px; z-index:2; display:flex; align-items:center; gap:5px}

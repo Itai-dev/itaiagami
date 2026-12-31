@@ -4,7 +4,7 @@
    and the pieces with weight to them. No dependencies.
      Channel 13   the mark in five pieces; pull it apart, it holds together
      Riddle       one of the games as a 3D object to turn and take apart
-     The rail     nine more projects on hangers, to flick through
+     Tomo, to wear   a rail of clothes to flick through and pull down (a concept)
      Tomo         stickers to put anywhere on the table
      Amdocs       the film's pinball table, with a ball in it
    ============================================================ */
@@ -268,73 +268,181 @@
   document.querySelectorAll('[data-turn]').forEach(turn);
 
 
+  /* a still copy of one felt character (body and open eyes), for a sticker or a print */
+  const feltClone = (felt) => {
+    const inn = document.createElement('span'); inn.className = 'fc';
+    const body = felt.querySelector('.body').cloneNode(); body.className = 'b'; body.removeAttribute('loading'); body.draggable = false;
+    const gaze = document.createElement('span'); gaze.className = 'gaze';
+    const eyes = felt.querySelector('.eyes-open').cloneNode(true); eyes.style.opacity = 1; eyes.style.transform = '';
+    eyes.querySelectorAll('img').forEach((im) => { im.draggable = false; });
+    gaze.appendChild(eyes); inn.append(body, gaze);
+    return inn;
+  };
+
   /* ============================================================
-     The rail: nine more projects, hung up to be flicked through.
-     Each one hangs from the rod by its own hanger. Drag the rail and they swing with it,
-     let go and it runs on; a click on a card opens that project.
+     Tomo, to wear: a rail of clothes. A concept, not a shop.
+     Six garments drawn here, each printed with one of the app's felt characters, hang from a rod.
+     Drag the rail and they swing; pull one down (or tap it) and it comes off its hanger and drops
+     to the floor; pick it up and hang it back, or tap it and it goes back by itself.
      ============================================================ */
-  function rail(stage) {
-    const WORK = [
-      ['museum-of-natural-history', 'Museum of Natural History'], ['sky-max', 'SkyMax'], ['tower-of-david', 'Tower of David'],
-      ['partner-tv', 'Partner TV'], ['national-library-of-israel', 'National Library of Israel'], ['interactive-elections-kan-11', 'Kan 11 Elections'],
-      ['google-shopping-il', 'Google Shopping'], ['ten-facts-kan-11', 'Kan 11: 10 Facts'], ['sodastream', 'SodaStream'],
+  function wardrobe(stage) {
+    const felt = {};
+    document.querySelectorAll('.tomo').forEach((t) => { felt[t.dataset.mood] = t.querySelector('.felt'); });
+    const TEE = 'M70 12C82 26 118 26 130 12L170 26L197 72L166 88L156 68V206Q100 213 44 206V68L34 88L3 72L30 26Z';
+    const CREW = 'M72 12C84 25 116 25 128 12L166 27L197 176L172 183L153 90V206Q100 213 47 206V90L28 183L3 176L34 27Z';
+    const SHAPE = {
+      tee: { body: TEE, back: 'M70 12C82 26 118 26 130 12C118 5 82 5 70 12Z', neck: 'M70 12C82 26 118 26 130 12',
+        lines: 'M44 197Q100 204 156 197M10 64L38 79M190 64L162 79', folds: 'M54 86C58 126 52 166 56 203M146 86C142 126 148 166 144 203' },
+      crew: { body: CREW, back: 'M72 12C84 25 116 25 128 12C116 5 84 5 72 12Z', neck: 'M72 12C84 25 116 25 128 12',
+        lines: 'M47 192Q100 199 153 192M7 163L31 170M193 163L169 170', folds: 'M58 100C62 136 56 170 60 203M142 100C138 136 144 170 140 203M40 60C34 100 26 140 20 172M160 60C166 100 174 140 180 172' },
+    };
+    SHAPE.hood = { ...SHAPE.crew, hood: 'M62 22C52 -10 148 -10 138 22C124 38 76 38 62 22Z', lines: SHAPE.crew.lines + 'M68 150H132L139 188H61Z', strings: 'M91 30V64M109 30V58' };
+    const LINE = [
+      ['tee', '#f1e9d8', ['awake'], 'Sun tee'], ['crew', '#434d70', ['rest'], 'Flower crew'], ['tee', '#b7a4cf', ['sleepy'], 'Pebble tee'],
+      ['hood', '#d9962f', ['curious'], 'Bud hoodie'], ['tee', '#6f9d99', ['content'], 'Cloud tee'], ['crew', '#efe7d6', ['curious', 'content', 'awake', 'rest', 'sleepy'], 'Family crew'],
     ];
+
     const rod = document.createElement('i'); rod.className = 'rod'; rod.setAttribute('aria-hidden', 'true'); stage.appendChild(rod);
-    const H = WORK.map(([slug, name], i) => {
-      const a = document.createElement('a');
-      a.className = 'hang'; a.href = '/work/' + slug + '.html'; a.draggable = false;
-      a.innerHTML = '<svg class="hanger" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M50 9V15L4 33H96L50 15" vector-effect="non-scaling-stroke"/><path d="M50 9C50 2 59 2 59 6" vector-effect="non-scaling-stroke"/></svg>'
-        + '<span class="card"><img src="/assets/board/rail/' + slug + '.webp" alt="" loading="lazy" draggable="false"></span><span class="name">' + name + '</span>';
-      stage.appendChild(a);
-      return { a, i, th: 0, w: 0, stiff: 34 + (i * 7 % 5) * 3 };
+    const HANG = LINE.map((_, i) => {
+      const el = document.createElement('i'); el.className = 'hang'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<svg class="hanger" viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M50 9V15L4 33H96L50 15" vector-effect="non-scaling-stroke"/><path d="M50 9C50 2 59 2 59 6" vector-effect="non-scaling-stroke"/></svg>';
+      stage.appendChild(el);
+      return { el, i, th: 0, w: 0, stiff: 30 + (i * 7 % 5) * 3, px: 0 };
+    });
+    const G = LINE.map(([kind, colour, prints, name], i) => {
+      const s = SHAPE[kind], el = document.createElement('div');
+      el.className = 'garm hung'; el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', name + ': take it down or hang it back');
+      el.innerHTML = '<svg viewBox="0 0 200 220" aria-hidden="true">'
+        + `<defs><linearGradient id="gsh${i}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".07"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>`
+        + `<linearGradient id="gsv${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs>`
+        + (s.hood ? `<path d="${s.hood}" fill="${colour}"/><path d="${s.hood}" fill="#000" opacity=".2"/>` : '')
+        + `<path d="${s.back}" fill="${colour}"/><path d="${s.back}" fill="#000" opacity=".3"/><rect x="94" y="9" width="12" height="6" rx="1" fill="#fff" opacity=".85"/>`
+        + `<path d="${s.body}" fill="${colour}"/><path d="${s.body}" fill="url(#gsh${i})"/><path d="${s.body}" fill="url(#gsv${i})"/>`
+        + `<path class="fold" d="${s.folds}"/><path class="st" d="${s.lines}"/><path class="rib" d="${s.neck}"/>`
+        + (s.strings ? `<path class="string" d="${s.strings}"/>` : '')
+        + '</svg><span class="print' + (prints.length > 1 ? ' row' : '') + '"></span><span class="name">' + name + '</span>';
+      const print = el.querySelector('.print');
+      prints.forEach((p) => { if (felt[p]) print.appendChild(feltClone(felt[p])); });
+      stage.appendChild(el);
+      return { el, i, mode: 'hung', nx: 0, ny: 0, a: 0, w: 0, vx: 0, vy: 0, restA: 1.4, t: 0, from: null, z: 2 };
     });
 
-    let W = 0, cw = 100, step = 120, L = 1;
+    let W = 0, H = 0, cw = 120, gw = 140, gh = 154, step = 150, L = 1, rodY = 40, drop = 20, hh = 40;
     const size = () => {
-      W = stage.clientWidth; const h = stage.clientHeight;
-      cw = Math.min(h * .6 * .75, W * .56); step = cw * 1.16; L = step * H.length;
-      stage.style.setProperty('--cw', cw.toFixed(1) + 'px');
+      W = stage.clientWidth; H = stage.clientHeight; if (!W || !H) return;
+      cw = Math.min(H * .3, W * .5); gw = cw * 1.18; gh = gw * 1.1; step = gw * 1.08; L = step * G.length;
+      rodY = H * .11; hh = cw * .34; drop = hh * (15 / 34) - cw * .05 - 3;          /* from the rod down to the collar */
+      stage.style.setProperty('--cw', cw.toFixed(1) + 'px'); stage.style.setProperty('--gw', gw.toFixed(1) + 'px');
     };
     new ResizeObserver(size).observe(stage); size();
 
-    let x = 0, v = 0, pv = 0, held = false, dragged = false, startX = 0, lastX = 0, lastT = 0, over = false, id = 0;
-    x = -step * .35;
-    stage.addEventListener('pointerdown', (e) => { held = true; dragged = false; startX = lastX = e.clientX; lastT = performance.now(); v = 0; id = e.pointerId; });
+    /* where a garment's collar is while it hangs from its hanger */
+    const hungPose = (g) => { const h = HANG[g.i]; return [h.px + cw / 2 - Math.sin(h.th) * drop, rodY + Math.cos(h.th) * drop, h.th]; };
+    let top = 3;
+    const fall = (g, vx, vy) => {
+      g.mode = 'fall'; g.vx = vx; g.vy = vy; g.z = ++top;
+      g.restA = (g.nx > W / 2 ? 1 : -1) * (1.25 + Math.random() * .3);
+      g.el.classList.remove('hung', 'held');
+      HANG[g.i].w += (Math.random() - .5) * 3;                               /* the empty hanger jumps */
+    };
+    const back = (g) => { g.mode = 'back'; g.t = 0; g.from = [g.nx, g.ny, g.a]; g.z = ++top; g.el.classList.remove('held'); };
+
+    let x = 0, v = 0, pv = 0, quiet = 0, over = false;
+    let down = null;                                                         /* what the pointer is doing: {g, sx, sy, kind, ...} */
+    const pos = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    x = -step * .3;
+    stage.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.garm'), g = el ? G.find((q) => q.el === el) : null, p = pos(e);
+      down = { g, sx: p[0], sy: p[1], lx: p[0], ly: p[1], lt: performance.now(), kind: '', id: e.pointerId, mouse: e.pointerType !== 'touch', vx: 0, vy: 0 };
+      v = 0; quiet = 0;
+    });
     stage.addEventListener('pointermove', (e) => {
       over = true;
-      if (!held) return;
-      const dx = e.clientX - lastX, now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
-      if (!dragged && Math.abs(e.clientX - startX) > 6) { dragged = true; stage.classList.add('held'); try { stage.setPointerCapture(id); } catch (_) {} }
-      if (dragged) { x += dx; v = v * .4 + (dx / dt) * .6; }
-      lastX = e.clientX; lastT = now;
+      if (!down) return;
+      const p = pos(e), now = performance.now(), dt = Math.max(8, now - down.lt) / 1000, dx = p[0] - down.lx, dy = p[1] - down.ly;
+      if (!down.kind && Math.hypot(p[0] - down.sx, p[1] - down.sy) > 6) {
+        const g = down.g, pull = g && down.mouse && (g.mode === 'floor' || g.mode === 'fall' || (g.mode === 'hung' && p[1] - down.sy > Math.abs(p[0] - down.sx)));
+        down.kind = pull ? 'hold' : 'rail';
+        if (pull) {
+          const c = Math.cos(g.a), s = Math.sin(g.a), ox = down.sx - g.nx, oy = down.sy - g.ny;
+          down.grab = [ox * c + oy * s, -ox * s + oy * c];                  /* where on the cloth the hand took it */
+          if (g.mode === 'hung') HANG[g.i].w += 1.5;
+          g.mode = 'held'; g.z = ++top + 20; g.el.classList.remove('hung'); g.el.classList.add('held');
+        }
+        stage.classList.add(pull ? 'pulling' : 'held');
+        try { stage.setPointerCapture(down.id); } catch (_) {}
+      }
+      if (down.kind === 'rail') { x += dx; v = v * .4 + (dx / dt) * .6; }
+      if (down.kind === 'hold') {
+        const g = down.g;
+        g.w += -(dx / dt - down.vx) * .0009;                                 /* it trails behind the hand */
+        down.vx = down.vx * .5 + (dx / dt) * .5; down.vy = down.vy * .5 + (dy / dt) * .5;
+        down.px = p[0]; down.py = p[1];
+      }
+      down.lx = p[0]; down.ly = p[1]; down.lt = now;
     });
-    const up = () => { if (!held) return; held = false; stage.classList.remove('held'); if (performance.now() - lastT > 90) v = 0; v = clamp(v, -2600, 2600); };
+    const up = (e) => {
+      if (!down) return;
+      const d = down; down = null; quiet = 0;
+      stage.classList.remove('held', 'pulling');
+      const stale = performance.now() - d.lt > 90;
+      if (d.kind === 'rail') { if (stale) v = 0; v = clamp(v, -2600, 2600); }
+      else if (d.kind === 'hold') {
+        const g = d.g;
+        if (g.ny < rodY + drop + gh * .3) back(g); else fall(g, stale ? 0 : clamp(d.vx, -900, 900), stale ? 0 : clamp(d.vy, -900, 900));
+      } else if (d.g && e.type === 'pointerup') toggle(d.g);                 /* a tap */
+    };
+    const toggle = (g) => { if (g.mode === 'hung') { [g.nx, g.ny, g.a] = hungPose(g); fall(g, (Math.random() - .5) * 120, 0); } else if (g.mode === 'floor' || g.mode === 'fall') back(g); };
     stage.addEventListener('pointerup', up);
     stage.addEventListener('pointercancel', up);
     stage.addEventListener('pointerleave', () => { over = false; });
-    stage.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
-    H.forEach((h) => {
-      h.a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !held) h.w += (Math.random() < .5 ? -1 : 1) * .5; });
-      h.a.addEventListener('focus', () => { const at = ((h.i * step + x) % L + L) % L; x += W / 2 - cw / 2 - at; v = 0; });     /* by keyboard: bring it to the middle */
-    });
+    G.forEach((g) => g.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); quiet = 0; toggle(g); } }));
 
     whileSeen(stage, (t, dt) => {
-      if (!held) {
+      if (!down || down.kind !== 'rail') {
         x += v * dt; v *= Math.pow(.2, dt);
-        if (!calm && !over && Math.abs(v) < 30) x -= 22 * dt;                            /* left alone it drifts along */
+        if (!calm && !over && !down && Math.abs(v) < 30) x -= 18 * dt;       /* left alone the rail drifts along */
       }
-      const vel = dragged || !held ? v : 0, acc = dt ? (vel - pv) / dt : 0; pv = vel;
-      for (const h of H) {
-        const px = ((h.i * step + x) % L + L) % L - step;
-        if (!calm) {
-          h.w += (-h.stiff * h.th - 3.4 * h.w - acc * .00042) * dt;
-          h.th = clamp(h.th + h.w * dt, -.6, .6);
+      /* nobody here: one slips off its hanger, and a little later goes back */
+      quiet += dt;
+      if (!calm && !down && quiet > 7) {
+        quiet = 2.5;
+        const off = G.find((g) => g.mode === 'floor');
+        if (off) back(off);
+        else { const seen = G.filter((g) => g.mode === 'hung' && HANG[g.i].px > 0 && HANG[g.i].px < W - cw); if (seen.length) toggle(seen[Math.floor(Math.random() * seen.length)]); }
+      }
+      const vel = !down || down.kind === 'rail' ? v : 0, acc = dt ? (vel - pv) / dt : 0; pv = vel;
+      for (const h of HANG) {
+        h.px = ((h.i * step + x) % L + L) % L - step;
+        if (!calm) { h.w += (-h.stiff * h.th - 3.2 * h.w - acc * .00042) * dt; h.th = clamp(h.th + h.w * dt, -.6, .6); }
+        h.el.style.transform = `translate3d(${h.px.toFixed(1)}px,0,0) rotate(${(h.th + (calm ? 0 : Math.sin(t * .9 + h.i * 1.7) * .012)).toFixed(4)}rad)`;
+      }
+      for (const g of G) {
+        if (g.mode === 'hung') { [g.nx, g.ny, g.a] = hungPose(g); g.a += calm ? 0 : Math.sin(t * .9 + g.i * 1.7) * .012; }
+        else if (g.mode === 'held') {
+          if (!down || down.g !== g) { fall(g, 0, 0); continue; }
+          g.w += (-34 * g.a - 5 * g.w) * dt; g.a = clamp(g.a + g.w * dt, -1.1, 1.1);
+          const c = Math.cos(g.a), s = Math.sin(g.a), gx = down.grab[0], gy = down.grab[1];
+          if (down.px != null) { g.nx = down.px - (gx * c - gy * s); g.ny = down.py - (gx * s + gy * c); }
+        } else if (g.mode === 'fall') {
+          g.vy += 2400 * dt; g.vx *= Math.pow(.1, dt);
+          g.nx += g.vx * dt; g.ny += g.vy * dt;
+          g.w += ((g.restA - g.a) * 26 - g.w * 7) * dt; g.a += g.w * dt;
+          const floor = H - gw * .5 - 8, lo = g.restA > 0 ? gh * .8 + 6 : 8, hi = g.restA > 0 ? W - 8 : W - gh * .8 - 6;
+          g.nx = clamp(g.nx, Math.min(lo, hi), Math.max(lo, hi));
+          if (g.ny >= floor) { g.ny = floor; if (g.vy > 500) g.vy = -g.vy * .22; else { g.vy = 0; if (Math.abs(g.restA - g.a) < .04) { g.mode = 'floor'; g.a = g.restA; g.w = 0; } } }
+        } else if (g.mode === 'back') {
+          g.t = Math.min(1, g.t + dt / .5);
+          const k = 1 - Math.pow(1 - g.t, 3), to = hungPose(g);
+          g.nx = g.from[0] + (to[0] - g.from[0]) * k; g.ny = g.from[1] + (to[1] - g.from[1]) * k - Math.sin(g.t * Math.PI) * 18; g.a = g.from[2] + (to[2] - g.from[2]) * k;
+          if (g.t >= 1) { g.mode = 'hung'; g.z = 2; g.el.classList.add('hung'); HANG[g.i].w += (Math.random() < .5 ? -1 : 1) * 1.6; }
         }
-        h.a.style.transform = `translate3d(${px.toFixed(1)}px,0,0) rotate(${(h.th + (calm ? 0 : Math.sin(t * .9 + h.i * 1.7) * .012)).toFixed(4)}rad)`;
+        g.el.style.transform = `translate3d(${(g.nx - gw / 2).toFixed(1)}px,${g.ny.toFixed(1)}px,0) rotate(${g.a.toFixed(4)}rad)`;
+        g.el.style.zIndex = g.z;
       }
     })();
   }
-  document.querySelectorAll('[data-rail]').forEach(rail);
+  document.querySelectorAll('[data-wardrobe]').forEach(wardrobe);
 
 
   /* ============================================================
@@ -349,12 +457,8 @@
     const MAX = 24, all = [];
     const build = (felt) => {
       const s = document.createElement('span'); s.className = 'stk';
-      const inn = document.createElement('span'); inn.className = 'stk-in';
-      const body = felt.querySelector('.body').cloneNode(); body.className = 'b'; body.removeAttribute('loading'); body.draggable = false;
-      const gaze = document.createElement('span'); gaze.className = 'gaze';
-      const eyes = felt.querySelector('.eyes-open').cloneNode(true); eyes.style.opacity = 1; eyes.style.transform = '';
-      eyes.querySelectorAll('img').forEach((im) => { im.draggable = false; });
-      gaze.appendChild(eyes); inn.append(body, gaze); s.appendChild(inn);
+      const inn = feltClone(felt); inn.className = 'stk-in';
+      s.appendChild(inn);
       return s;
     };
     const kinds = [...stage.querySelectorAll('.tomo .felt')];
