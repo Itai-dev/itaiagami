@@ -280,3 +280,6 @@ a.verb:hover{opacity:.5}
   [data-tilt] .stage{transform:none}
   .cloud,.blk .eye{animation:none}
 }
+
+/* between a phone and a desk the rows get taller, so the small tiles keep room to play */
+@media(min-width:761px) and (max-width:1180px){ :root{--row:clamp(250px,27vw,320px)} }
