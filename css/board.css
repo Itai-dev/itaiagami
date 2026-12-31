@@ -192,3 +192,17 @@ a.verb:hover{opacity:.5}
   .pn-stage,.mk-stage,.sun,.torch,.paint{aspect-ratio:4 / 3}
   .flip[data-flip="ch13"]{aspect-ratio:16 / 9}
 }
+
+/* ---------- Reel Estate: a room you stand in, at four hours of the day ---------- */
+.tour{background:#1a1612; cursor:grab; touch-action:pan-y}
+.tour.held{cursor:grabbing}
+.tour .pano{position:absolute; inset:0; background-repeat:repeat-x; background-size:auto 150%; background-position:var(--px,0px) 50%; opacity:0; transition:opacity 1.1s var(--out)}
+.tour .pano.on{opacity:1}
+.tour .hint,.tour .hours,.tour .mark-render{color:#fff; text-shadow:0 0 12px rgba(0,0,0,.45)}
+.hours{position:absolute; left:12px; bottom:10px; display:flex; gap:14px; z-index:1}
+.hours button{opacity:.5; padding:4px 0; border-bottom:1px solid transparent; transition:opacity .25s var(--out)}
+.hours button:hover{opacity:.85}
+.hours button[aria-pressed="true"]{opacity:1; border-bottom-color:currentColor}
+.mark-render{position:absolute; right:12px; top:10px; opacity:.6; pointer-events:none}
+@media(max-width:760px){ .tour{aspect-ratio:4 / 3} }
+@media(prefers-reduced-motion:reduce){ .tour .pano{transition:none} }

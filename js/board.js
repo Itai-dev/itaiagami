@@ -302,6 +302,52 @@
   }
   document.querySelectorAll('[data-paint]').forEach(paint);
 
+
+  /* ---------- Reel Estate: stand in the sample penthouse ---------- */
+  /* The living room of the product's own sample property, as a strip of its 360° render. Drag to look round;
+     the four hours are the four renders the tour itself offers. Left alone it turns slowly and the day passes. */
+  function tour(stage) {
+    const HOURS = ['morning', 'day', 'sunset', 'night'];
+    const bar = stage.querySelector('.hours');
+    const layers = HOURS.map((h) => {
+      const d = document.createElement('div');
+      d.className = 'pano'; d.style.backgroundImage = `url(/assets/board/reelestate/living-${h}.webp)`;
+      stage.prepend(d);
+      return d;
+    });
+    let hour = -1, picked = false;
+    const buttons = HOURS.map((h, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = h;
+      b.addEventListener('click', (e) => { e.stopPropagation(); picked = true; set(i); });
+      b.addEventListener('pointerdown', (e) => e.stopPropagation());
+      bar.appendChild(b);
+      return b;
+    });
+    function set(i) {
+      hour = (i + HOURS.length) % HOURS.length;
+      layers.forEach((l, k) => l.classList.toggle('on', k === hour));
+      buttons.forEach((b, k) => b.setAttribute('aria-pressed', k === hour ? 'true' : 'false'));
+    }
+    set(2);
+
+    let px = 0, v = 0, held = false, lastX = 0, idle = 0, clock = 0;
+    stage.addEventListener('pointerdown', (e) => { held = true; lastX = e.clientX; v = 0; stage.classList.add('held'); try { stage.setPointerCapture(e.pointerId); } catch (_) {} });
+    stage.addEventListener('pointermove', (e) => { if (!held) return; const dx = e.clientX - lastX; lastX = e.clientX; px += dx; v = dx * 60; });
+    const up = () => { held = false; idle = 0; stage.classList.remove('held'); };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+    whileSeen(stage, (t, dt) => {
+      if (!held) {
+        idle += dt;
+        px += v * dt; v *= Math.pow(.04, dt);                       /* what is left of the throw */
+        if (!calm && idle > 1.2) px -= 14 * dt;                      /* then a slow turn */
+        if (!calm && !picked) { clock += dt; if (clock > 6) { clock = 0; set(hour + 1); } }
+      }
+      stage.style.setProperty('--px', px.toFixed(1) + 'px');
+    })();
+  }
+  document.querySelectorAll('[data-tour]').forEach(tour);
+
   /* ---------- hints fade after the first touch ---------- */
   document.querySelectorAll('[data-hint]').forEach((h) => {
     h.parentElement.addEventListener('pointerdown', () => h.classList.add('done'), { once: true });
