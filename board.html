@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;800&amp;display=swap" />
 <link rel="stylesheet" href="css/board.css" />
+<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__dealt)document.documentElement.classList.remove("js")},2500)</script>
 </head>
 <body>
 <header class="bar bar-top">
@@ -32,7 +33,7 @@
   </section>
 
   <!-- 01 Tomo: the app's five felt characters, alive, as on tomoforpain.com -->
-  <section class="tile t-tomo" style="--c:8;--r:2" data-live>
+  <section class="tile t-tomo" style="--c:8;--r:2" data-live data-do="Tap">
     <div class="stage tomo-stage">
       <div class="tomos family" role="group" aria-label="Tomo">
           <button class="tomo t-curious" type="button" data-mood="curious"><span class="felt"><img class="body" src="/assets/board/tomo/curious.webp" width="384" height="384" alt="" loading="lazy"><span class="gaze"><span class="eyes-open" style="transform-origin:50% 58.8%;opacity:1"><img src="/assets/board/tomo/eye-bead.webp" alt="" style="left:33.9%;top:53.153%;width:9.2%;height:11.294%"><img src="/assets/board/tomo/eye-bead.webp" alt="" style="left:56.9%;top:53.153%;width:9.2%;height:11.294%"></span><span class="eyes-closed" style="transform-origin:50% 58.8%;opacity:0"><img src="/assets/board/tomo/eye-closed.webp" alt="" style="left:31%;top:55.816%;width:15%;height:5.967%"><img src="/assets/board/tomo/eye-closed.webp" alt="" style="left:54%;top:55.816%;width:15%;height:5.967%"></span><span class="eyes-happy" style="transform-origin:50% 58.8%;opacity:0"><img src="/assets/board/tomo/eye-happy.webp" alt="" style="left:31%;top:55.816%;width:15%;height:5.967%"><img src="/assets/board/tomo/eye-happy.webp" alt="" style="left:54%;top:55.816%;width:15%;height:5.967%"></span></span></span><span class="sr">The bud</span></button>
@@ -50,25 +51,25 @@
   <section class="tile t-words t-cv" style="--c:4;--r:1">
     <div class="words">
       <p>New work first, then the earlier work, rebuilt to be played with.</p>
-      <p class="dim">Amdocs, Kan 11, Tower of David, the National Library of Israel and the rest are written up in the CV.</p>
+      <p class="dim">Kan 11, Tower of David, the National Library of Israel and the rest are written up in the CV.</p>
       <p><a class="go" href="/assets/docs/Itai_Agami_CV.pdf">Open the CV</a></p>
     </div>
   </section>
 
   <!-- 02 Olive -->
-  <section class="tile narrow" style="--c:3;--r:2" data-live>
+  <section class="tile narrow" style="--c:3;--r:2" data-live data-do="Leaf" data-tilt>
     <div class="stage flip" data-flip="olive"></div>
     <div class="cap"><span class="n">(02)</span><h2>Olive</h2><p>A residential launch for the Galilee: the name, the identity, a film and the website, built as one piece.</p><a class="verb" href="/olive">Open the site</a></div>
   </section>
 
   <!-- 03 East 7 -->
-  <section class="tile narrow" style="--c:3;--r:2" data-live>
+  <section class="tile narrow" style="--c:3;--r:2" data-live data-do="Leaf" data-tilt>
     <div class="stage flip" data-flip="east7"></div>
     <div class="cap"><span class="n">(03)</span><h2>East 7</h2><p>Old stone, new light. A residential launch for old Jaffa: brand, film and website.</p><a class="verb" href="/east-7">Open the site</a></div>
   </section>
 
   <!-- Reel Estate: stand in the sample penthouse, look round, change the hour -->
-  <section class="tile" style="--c:6;--r:1" data-live>
+  <section class="tile" style="--c:6;--r:1" data-live data-do="Drag">
     <div class="stage tour" data-tour>
       <div class="hours" role="group" aria-label="Hour"></div>
       <span class="mark-render">Render</span>
@@ -78,58 +79,79 @@
   </section>
 
   <!-- 04 Simply Vision Pro: the playable keyboard from its case page -->
-  <section class="tile" style="--c:6;--r:1" data-live>
+  <section class="tile" style="--c:6;--r:1" data-live data-do="Play">
     <div class="stage pn-stage" id="pnStage"><img class="pn-poster" src="/assets/opt/3b579f9de0c2.webp" alt="" loading="lazy"><p class="hint pn-hint" id="pnHint" aria-hidden="true">Play a key</p></div>
     <div class="cap"><span class="n">(05)</span><h2>Simply Vision Pro</h2><p>How it would feel to learn an instrument in augmented reality, shown before the platform existed.</p><a class="verb" href="/work/simply-vision-pro.html">Play, then read</a></div>
   </section>
 
+  <!-- Riddle: the blocks of his thinking games, to pick up and stack -->
+  <section class="tile" style="--c:7;--r:1" data-live data-do="Drag">
+    <div class="stage blocks" data-blocks>
+      <i class="cloud c1" aria-hidden="true"></i><i class="cloud c2" aria-hidden="true"></i>
+      <p class="hint" data-hint>Pick one up. Stack them your way</p>
+    </div>
+    <div class="cap"><span class="n">(06)</span><h2>Riddle</h2><p>Simply smart. A brand and product world for thinking games you hold in your hands and play on your phone.</p><a class="verb" href="/work/riddle.html">Stack, then read</a></div>
+  </section>
+
+  <!-- Channel 13: pull the mark apart; it holds together -->
+  <section class="tile" style="--c:5;--r:1" data-live data-do="Pull">
+    <div class="stage mark13" data-mark13>
+      <svg viewBox="250 70 620 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The Channel 13 mark, in five pieces"></svg>
+      <p class="hint" data-hint>Pull it apart</p>
+    </div>
+    <div class="cap"><span class="n">(07)</span><h2>Channel 13</h2><p>An identity bold enough to hold together everything a national network broadcasts. With the Shortcut Playground team.</p><a class="verb" href="/work/channel-13.html">Pull, then read</a></div>
+  </section>
+
   <!-- 05 Tidhar: move the sun over the masterplan -->
-  <section class="tile" style="--c:6;--r:1" data-live>
+  <section class="tile" style="--c:6;--r:1" data-live data-do="Move">
     <div class="stage sun" data-sun>
       <img src="/assets/opt/tidhar-g1.webp" alt="" loading="lazy" draggable="false">
       <div class="wash" aria-hidden="true"></div>
       <svg viewBox="0 0 1400 788" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <p class="hint" data-hint>Move the sun</p>
     </div>
-    <div class="cap"><span class="n">(06)</span><h2>Tidhar</h2><p>A brand film that draws the reasoning back onto the architecture: sun, wind and flow over the masterplan.</p><a class="verb" href="/work/tidhar.html">Move the sun, then read</a></div>
+    <div class="cap"><span class="n">(08)</span><h2>Tidhar</h2><p>A brand film that draws the reasoning back onto the architecture: sun, wind and flow over the masterplan.</p><a class="verb" href="/work/tidhar.html">Move the sun, then read</a></div>
   </section>
 
   <!-- 08 Community Lights: paint on the candles, as the public did -->
-  <section class="tile" style="--c:6;--r:1" data-live>
+  <section class="tile" style="--c:6;--r:1" data-live data-do="Paint">
     <div class="stage paint" data-paint>
       <canvas aria-label="Nine columns of light you can paint on"></canvas>
       <div class="inks" role="group" aria-label="Colour"></div>
       <p class="hint" data-hint>Paint the candles. Click for a star</p>
     </div>
-    <div class="cap"><span class="n">(07)</span><h2>Community Lights</h2><p>A public installation in Ramat Gan where anyone could paint the candles of light.</p><a class="verb" href="/work/community-lights.html">Paint, then read</a></div>
-  </section>
-
-  <!-- 06 Taormina: the pointer is the projector -->
-  <section class="tile" style="--c:7;--r:1" data-live>
-    <div class="stage torch" data-torch><p class="hint" data-hint>Aim the projector. Click for the next scene</p></div>
-    <div class="cap"><span class="n">(08)</span><h2>Taormina, Sicily</h2><p>Greek mythology projected onto a Sicilian landmark, mapped to the exact contour of the stone.</p><a class="verb" href="/work/taormina-sicily.html">Aim the light, then read</a></div>
+    <div class="cap"><span class="n">(09)</span><h2>Community Lights</h2><p>A public installation in Ramat Gan where anyone could paint the candles of light.</p><a class="verb" href="/work/community-lights.html">Paint, then read</a></div>
   </section>
 
   <!-- 07 Mako 12+: the glass plus from its case page -->
-  <section class="tile" style="--c:5;--r:1" data-live>
+  <section class="tile" style="--c:7;--r:1" data-live data-do="Steer">
     <div class="stage mk-stage" id="mkStage"><img class="mk-poster" src="/assets/opt/f369f17b2c36.webp" alt="" loading="lazy"><p class="hint mk-hint" id="mkHint" aria-hidden="true">Steer the light, tap to turn</p></div>
-    <div class="cap"><span class="n">(09)</span><h2>Mako 12+</h2><p>The launch of a streaming service, built around the plus.</p><a class="verb" href="/work/mako-12.html">Steer the light, then read</a></div>
+    <div class="cap"><span class="n">(10)</span><h2>Mako 12+</h2><p>The launch of a streaming service, built around the plus.</p><a class="verb" href="/work/mako-12.html">Steer the light, then read</a></div>
   </section>
 
-  <!-- 09 Channel 13: leaf through the identity -->
-  <section class="tile" style="--c:6;--r:1" data-live>
-    <div class="stage flip" data-flip="ch13"></div>
-    <div class="cap"><span class="n">(10)</span><h2>Channel 13</h2><p>An identity bold enough to hold together everything a national network broadcasts.</p><a class="verb" href="/work/channel-13.html">Leaf through, then read</a></div>
+  <!-- Amdocs: the film's pinball table, playable -->
+  <section class="tile" style="--c:5;--r:1" data-live data-do="Press">
+    <div class="stage pinball" data-pinball tabindex="0" aria-label="A pinball table. Press and hold to raise the flippers">
+      <canvas></canvas>
+      <span class="score" aria-hidden="true">000</span>
+      <span class="mark-render">Film still</span>
+      <p class="hint" data-hint>Press to flip</p>
+    </div>
+    <div class="cap"><span class="n">(11)</span><h2>Amdocs</h2><p>Innovation told as a pinball machine: early concept work for the film at the centre of the rebrand. Directed by Roy Raz.</p><a class="verb" href="/work/amdocs-make-it-amazing.html">Play, then read</a></div>
   </section>
 
-  <section class="tile t-next narrow" style="--c:3;--r:1">
-    <div class="stage next"><p>Reserved</p></div>
-    <div class="cap"><span class="n">(11)</span><h2>Inch Models</h2><p>The board of faces slides with the pointer; one switch turns every measure from cm to inch.</p><span class="verb">Next</span></div>
+  <!-- 06 Taormina: the pointer is the projector -->
+  <section class="tile" style="--c:7;--r:1" data-live data-do="Aim">
+    <div class="stage torch" data-torch><p class="hint" data-hint>Aim the projector. Click for the next scene</p></div>
+    <div class="cap"><span class="n">(12)</span><h2>Taormina, Sicily</h2><p>Greek mythology projected onto a Sicilian landmark, mapped to the exact contour of the stone.</p><a class="verb" href="/work/taormina-sicily.html">Aim the light, then read</a></div>
   </section>
 
-  <section class="tile t-next narrow" style="--c:3;--r:1">
-    <div class="stage next"><p>Reserved</p></div>
-    <div class="cap"><span class="n">(12)</span><h2>Creative agents</h2><p>Drop in a brief and watch it pass from agent to agent until the formats come out.</p><span class="verb">Next</span></div>
+  <!-- what comes to the table next -->
+  <section class="tile t-words t-soon" style="--c:5;--r:1">
+    <div class="words">
+      <p>More is on its way to the table.</p>
+      <p class="dim">Next: a model agency&rsquo;s board that slides under the hand, and a team of creative agents you can hand a brief to.</p>
+    </div>
   </section>
 
 </main>
@@ -154,10 +176,11 @@
 <footer class="bar bar-bottom">
   <span class="role">Creative Director, Tel Aviv</span>
   <span id="count">Preview, not the live site</span>
-  <nav class="links" aria-label="Contact"><a href="/contact.html">Email</a><a href="https://www.linkedin.com/in/itai-agami-237353189/" target="_blank" rel="noopener">LinkedIn</a></nav>
+  <nav class="links" aria-label="Contact"><a href="mailto:itaiagami@gmail.com" data-copy="itaiagami@gmail.com">Email</a><a href="https://www.linkedin.com/in/itai-agami-237353189/" target="_blank" rel="noopener">LinkedIn</a></nav>
 </footer>
 <script src="js/board-felt.js" defer></script>
 <script src="js/board.js" defer></script>
+<script src="js/board-play.js" defer></script>
 <script type="module" src="js/simply-piano.js"></script>
 <script type="module" src="js/mako-plus.js"></script>
 </body>
