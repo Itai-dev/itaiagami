@@ -148,3 +148,47 @@ a.verb:hover{opacity:.5}
 @media(prefers-reduced-motion:reduce){
   .flip img{transition:none}
 }
+
+/* ============================================================
+   The earlier work, rebuilt as things to play with.
+   ============================================================ */
+
+/* ---------- 04 Simply, 07 Mako 12+: the live 3D pieces from their case pages ---------- */
+.pn-stage{background:var(--tile)}
+.pn-poster,.mk-poster{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .8s ease}
+.pn-stage.live .pn-poster,.mk-stage.live .mk-poster{opacity:0}
+.mk-stage{background:#0b0716}
+.mk-poster{opacity:.6}
+.pn-canvas,.mk-stage .cx-canvas{-webkit-tap-highlight-color:transparent; position:absolute; inset:0; width:100%!important; height:100%!important; display:block; cursor:pointer; touch-action:pan-y}
+.mk-hint,.torch .hint,.paint .hint,.sun .hint{color:#fff}
+
+/* ---------- 05 Tidhar: the sun goes where the pointer is ---------- */
+.sun{cursor:crosshair; touch-action:pan-y; background:#2b3a2f}
+.sun img,.sun svg,.sun .wash{position:absolute; inset:0; width:100%; height:100%}
+.sun img{object-fit:cover}
+.sun .wash{mix-blend-mode:soft-light; pointer-events:none}
+.sun svg{pointer-events:none; overflow:visible}
+.sun svg text{font:600 20px "JetBrains Mono",ui-monospace,monospace; letter-spacing:.04em; fill:#fff}
+
+/* ---------- 06 Taormina: a dark landmark and one beam of light ---------- */
+.torch{background:#000; cursor:none; touch-action:pan-y}
+.torch img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .5s var(--out)}
+.torch .dim{filter:brightness(.34) saturate(.3)}
+.torch .lit{
+  -webkit-mask-image:radial-gradient(circle var(--rad,120px) at var(--x,50%) var(--y,50%), #000 45%, transparent 100%);
+          mask-image:radial-gradient(circle var(--rad,120px) at var(--x,50%) var(--y,50%), #000 45%, transparent 100%);
+}
+.torch svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; mix-blend-mode:screen}
+.torch.swap img{opacity:0}
+
+/* ---------- 08 Community Lights: nine candles of light, and a brush ---------- */
+.paint{background:#0b0816; cursor:crosshair}
+.paint canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
+.inks{position:absolute; right:12px; bottom:12px; display:flex; gap:6px}
+.inks button{width:16px; height:16px; border-radius:50%; background:var(--ink-c); outline:1px solid rgba(255,255,255,.35); outline-offset:2px; opacity:.55; transition:opacity .2s var(--out), transform .2s var(--out)}
+.inks button[aria-pressed="true"]{opacity:1; transform:scale(1.25)}
+
+@media(max-width:760px){
+  .pn-stage,.mk-stage,.sun,.torch,.paint{aspect-ratio:4 / 3}
+  .flip[data-flip="ch13"]{aspect-ratio:16 / 9}
+}
