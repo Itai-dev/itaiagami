@@ -1,9 +1,11 @@
 /* ============================================================
    itaiagami.com — the table (see css/board.css, js/board.js).
    The things you can pick up: how the tiles land on the table,
-   and three pieces with weight to them. No dependencies.
+   and the pieces with weight to them. No dependencies.
      Channel 13   the mark in five pieces; pull it apart, it holds together
-     Riddle       the blocks of the thinking games, to stack your own way
+     Riddle       one of the games as a 3D object to turn and take apart
+     The rail     nine more projects on hangers, to flick through
+     Tomo         stickers to put anywhere on the table
      Amdocs       the film's pinball table, with a ball in it
    ============================================================ */
 (() => {
@@ -72,9 +74,9 @@
     };
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const st = e.target.closest && e.target.closest('.stage');
-      const tile = st && st.closest('[data-do]');
-      const was = on; on = !!tile && !e.target.closest('button,a');
+      const st = e.target.closest && e.target.closest('.stage, .stuck');
+      const tile = st && e.target.closest('[data-do]');                  /* the nearest word wins: a part of a tile can have its own */
+      const was = on; on = !!tile && !e.target.closest('.hours, .inks');
       tx = e.clientX + 14; ty = e.clientY + 18;
       if (on && !was) { x = tx; y = ty; }
       if (on) cue.textContent = tile.dataset.do;
@@ -196,138 +198,239 @@
 
 
   /* ============================================================
-     Riddle: the blocks.
-     Seven blocks in the brand's four colours, some with a face. They fall in, you pick one up,
-     push the others with it, drop it, stack them. Boxes only: they do not turn, they have weight.
-     Positions are kept in block units so the tile can change size under them.
+     Riddle: one of the games, as an object in the hand.
+     Eight blocks in the brand's four colours, built of plain boxes in CSS 3D. Drag to turn it,
+     let go and it keeps turning; a tap takes it apart and a second tap puts it back.
      ============================================================ */
-  function blocks(stage) {
+  function turn(stage) {
+    /* x, y (up), z (toward you), width, height, depth, colour, face */
     const SPEC = [
-      { w: 2, h: 1, c: 'y', face: 'snout' },
-      { w: 1, h: 2, c: 'b' },
-      { w: 2, h: 1, c: 'c', face: 'ears' },
-      { w: 1, h: 1, c: 'r', face: 'plain' },
-      { w: 1, h: 1, c: 'y', face: 'comb' },
-      { w: 1, h: 1, c: 'c' },
-      { w: 2, h: 1, c: 'r' },
+      [0, 0, 0, 2, 1, 2, 'y', 'snout'], [2, 0, 0, 1, 2, 2, 'b'], [0, 1, 0, 2, 1, 2, 'c', 'ears'], [0, 2, 0, 1, 1, 2, 'r', 'plain'],
+      [1, 2, 1, 1, 1, 1, 'y', 'comb'], [1, 2, 0, 1, 1, 1, 'c'], [2, 2, 0, 1, 1, 2, 'r'], [.5, 3, .5, 2, 1, 1, 'b', 'plain'],
     ];
-    let U = 50, WU = 10, FU = 5;                       /* a unit in px, the stage's width and floor in units */
-    const B = SPEC.map((s, i) => {
+    const C = [1.5, 2, 1];                                           /* the middle of the tower */
+    const obj = document.createElement('div'); obj.className = 'obj';
+    const P = SPEC.map(([x, y, z, w, h, d, k, face]) => {
       const el = document.createElement('div');
-      el.className = 'blk k-' + s.c + (s.face ? ' f-' + s.face : '');
-      el.innerHTML = '<span class="body">' + (s.face ? '<i class="eye"></i><i class="eye"></i>' : '') + '</span>';
-      stage.appendChild(el);
-      return { ...s, el, body: el.firstChild, i, x: 0, y: -10, vx: 0, vy: 0, rest: false };
+      el.className = 'pc k-' + k + (face ? ' f-' + face : '');
+      el.style.cssText = `--w:${w};--h:${h};--d:${d}`;
+      el.innerHTML = '<i class="f">' + (face ? '<b class="eye"></b><b class="eye"></b>' : '') + '</i><i class="k"></i><i class="r"></i><i class="l"></i><i class="t"></i><i class="o"></i>';
+      obj.appendChild(el);
+      return { el, c: [x + w / 2 - C[0], y + h / 2 - C[1], z + d / 2 - C[2]] };
     });
+    const shade = document.createElement('i'); shade.className = 'shade'; shade.setAttribute('aria-hidden', 'true');
+    stage.append(shade, obj);
 
-    const measure = () => {
-      const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
-      U = Math.max(26, Math.min(H / 5.3, W / 7.4)); WU = W / U; FU = H / U - .32;
-      stage.style.setProperty('--u', U.toFixed(2) + 'px');
-      B.forEach((b) => { b.el.style.width = (b.w * U).toFixed(1) + 'px'; b.el.style.height = (b.h * U).toFixed(1) + 'px'; });
-    };
-    /* where each block starts: a half-built tower in the middle, the rest lying about (or on top, when it is narrow) */
-    const deal = () => {
-      measure();
-      const x0 = Math.max(0, WU / 2 - 1.5), wide = WU > 13.2;
-      const P = wide
-        ? [[x0, 0], [x0 + 2, 0], [x0, 1], [x0 + 6.4, 0], [x0 + 4.4, 0], [x0 - 2.4, 0], [x0 - 5.2, 0]]
-        : [[x0, 0], [x0 + 2, 0], [x0, 1], [x0, 2], [x0 + 1, 2], [x0 + 2, 2], [x0 + .5, 3]];
-      B.forEach((b, i) => {
-        b.x = clamp(P[i][0], 0, WU - b.w);
-        b.home = FU - P[i][1] - b.h;
-        b.y = b.home - (calm ? 0 : 7 + i * 2.2);       /* they come down one after the other */
-        b.vx = b.vy = 0;
-      });
-    };
-    new ResizeObserver(() => { const w = WU; measure(); if (!w) deal(); B.forEach((b) => { b.x = clamp(b.x, 0, Math.max(0, WU - b.w)); }); }).observe(stage);
-    deal();
+    let U = 40;
+    const size = () => { U = Math.max(18, Math.min(stage.clientHeight / 7, stage.clientWidth / 6.8)); stage.style.setProperty('--u', U.toFixed(2) + 'px'); };
+    new ResizeObserver(size).observe(stage); size();
 
-    let held = null, grab = [0, 0], lastP = null, lastT = 0, look = null;
-    const pos = (e) => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / U, (e.clientY - r.top) / U]; };
-    B.forEach((b) => {
-      b.el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        const p = pos(e);
-        held = b; grab = [p[0] - b.x, p[1] - b.y]; lastP = p; lastT = performance.now();
-        b.vx = b.vy = 0; b.el.classList.add('held');
-        B.forEach((o) => { o.el.style.zIndex = o === b ? 3 : 1; });
-        try { b.el.setPointerCapture(e.pointerId); } catch (_) {}
-      });
-      b.el.addEventListener('pointermove', (e) => {
-        if (held !== b) return;
-        const p = pos(e), now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
-        const nx = clamp(p[0] - grab[0], 0, WU - b.w), ny = clamp(p[1] - grab[1], -b.h + .2, FU - b.h);
-        b.vx = b.vx * .4 + (nx - b.x) / dt * .6; b.vy = b.vy * .4 + (ny - b.y) / dt * .6;
-        b.x = nx; b.y = ny; lastP = p; lastT = now;
-      });
-      const drop = () => {
-        if (held !== b) return;
-        held = null; b.el.classList.remove('held');
-        if (performance.now() - lastT > 90) b.vx = b.vy = 0;                   /* set down, not thrown */
-        b.vx = clamp(b.vx, -9, 9); b.vy = clamp(b.vy, -9, 9);
-      };
-      b.el.addEventListener('pointerup', drop);
-      b.el.addEventListener('pointercancel', drop);
+    let yaw = -32, pitch = -18, vyaw = 0, held = false, moved = 0, last = [0, 0], lastT = 0, quiet = 0;
+    let apart = 0, e = 0, ve = 0, show = 0;
+    stage.addEventListener('pointerdown', (ev) => {
+      held = true; moved = 0; last = [ev.clientX, ev.clientY]; lastT = performance.now(); vyaw = 0; quiet = 0; show = 0;
+      stage.classList.add('held');
+      try { stage.setPointerCapture(ev.pointerId); } catch (_) {}
     });
-    stage.addEventListener('pointermove', (e) => { look = pos(e); });
-    stage.addEventListener('pointerleave', () => { look = null; });
-
-    const step = (dt) => {
-      for (const b of B) {
-        if (b === held) continue;
-        b.vy += 46 * dt;
-        b.x += b.vx * dt; b.y += b.vy * dt;
-        b.vx *= Math.pow(b.rest ? .0004 : .3, dt);
-        b.was = b.rest; b.rest = false;
-      }
-      const order = [...B].sort((p, q) => (q.y + q.h) - (p.y + p.h));           /* from the floor up */
-      for (let it = 0; it < 6; it++) {
-        for (const b of order) {
-          if (b !== held) {
-            if (b.y + b.h > FU) { if (b.vy > 9 && !b.was) land(b); b.y = FU - b.h; b.vy = 0; b.rest = true; }
-            if (b.x < 0) { b.x = 0; b.vx = 0; } else if (b.x + b.w > WU) { b.x = WU - b.w; b.vx = 0; }
-          }
-        }
-        for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
-          const lo = order[i], hi = order[j];                                   /* lo is nearer the floor */
-          const ox = Math.min(lo.x + lo.w, hi.x + hi.w) - Math.max(lo.x, hi.x);
-          const oy = Math.min(lo.y + lo.h, hi.y + hi.h) - Math.max(lo.y, hi.y);
-          if (ox <= .001 || oy <= .001) continue;
-          if (oy <= ox + .02) {                                                 /* one is on top of the other */
-            const top = (hi.y + hi.h / 2 <= lo.y + lo.h / 2) ? hi : lo, under = top === hi ? lo : hi;
-            if (top !== held) { if (top.vy > 9 && !top.was) land(top); top.y -= oy; top.vy = Math.min(top.vy, 0); top.rest = true; }
-            else if (under !== held) { under.y += oy; }
-          } else {                                                              /* side by side: push */
-            const left = (lo.x + lo.w / 2 <= hi.x + hi.w / 2) ? lo : hi, right = left === lo ? hi : lo;
-            if (left === held) { right.x += ox; right.vx = Math.max(right.vx, 0); }
-            else if (right === held) { left.x -= ox; left.vx = Math.min(left.vx, 0); }
-            else { left.x -= ox / 2; right.x += ox / 2; left.vx = right.vx = (left.vx + right.vx) / 2; }
-          }
-        }
-      }
+    stage.addEventListener('pointermove', (ev) => {
+      if (!held) return;
+      const dx = ev.clientX - last[0], dy = ev.clientY - last[1], now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
+      moved += Math.abs(dx) + Math.abs(dy);
+      yaw += dx * .55; pitch = clamp(pitch - dy * .3, -46, 14);
+      vyaw = vyaw * .5 + (dx * .55 / dt) * .5;
+      last = [ev.clientX, ev.clientY]; lastT = now;
+    });
+    const up = (ev) => {
+      if (!held) return;
+      held = false; stage.classList.remove('held'); quiet = 0;
+      if (ev.type === 'pointerup' && moved < 6) { apart = apart ? 0 : 1; vyaw = 0; }       /* a tap: apart, or back together */
+      else if (performance.now() - lastT > 90) vyaw = 0;
+      vyaw = clamp(vyaw, -900, 900);
     };
-    const land = (b) => {
-      if (calm) return;
-      b.el.classList.remove('land'); void b.el.offsetWidth; b.el.classList.add('land');
-    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
 
-    let acc = 0;
     whileSeen(stage, (t, dt) => {
-      acc = Math.min(acc + dt, .1);
-      while (acc >= 1 / 120) { step(1 / 120); acc -= 1 / 120; }
-      for (const b of B) {
-        b.el.style.transform = `translate3d(${(b.x * U).toFixed(1)}px,${(b.y * U).toFixed(1)}px,0)`;
-        if (b.face) {                                                           /* the faces watch the hand */
-          let ex = 0, ey = 0;
-          if (look && !calm) { const dx = look[0] - (b.x + b.w / 2), dy = look[1] - (b.y + b.h / 2), d = Math.hypot(dx, dy) || 1; ex = dx / d * Math.min(1, d / 3); ey = dy / d * Math.min(1, d / 3); }
-          b.body.style.setProperty('--ex', (ex * .07 * U).toFixed(1) + 'px');
-          b.body.style.setProperty('--ey', (ey * .06 * U).toFixed(1) + 'px');
+      if (!held) {
+        quiet += dt;
+        yaw += vyaw * dt; vyaw *= Math.pow(.18, dt);
+        if (!calm && quiet > 1.4) yaw += 16 * dt * Math.min(1, (quiet - 1.4) / 1.5);     /* left alone it keeps turning, slowly */
+        if (!calm && quiet > 7 && !apart) { show += dt; if (show > 6) show = 0; }            /* and now and then shows how it comes apart */
+      }
+      const want = apart || (show > 4.4 ? 1 : 0);
+      if (calm) e = want; else { ve += ((want - e) * 120 - ve * 13) * dt; e += ve * dt; }
+      obj.style.transform = `rotateX(${pitch.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg)`;
+      const k = U * (1 + e * .5);
+      for (const p of P) p.el.style.transform = `translate3d(${(p.c[0] * k).toFixed(1)}px,${(-p.c[1] * k).toFixed(1)}px,${(p.c[2] * k).toFixed(1)}px)`;
+      shade.style.transform = `translate(-50%,0) scale(${(1 + e * .5).toFixed(2)},1)`;
+    })();
+  }
+  document.querySelectorAll('[data-turn]').forEach(turn);
+
+
+  /* ============================================================
+     The rail: nine more projects, hung up to be flicked through.
+     Each one hangs from the rod by its own hanger. Drag the rail and they swing with it,
+     let go and it runs on; a click on a card opens that project.
+     ============================================================ */
+  function rail(stage) {
+    const WORK = [
+      ['museum-of-natural-history', 'Museum of Natural History'], ['sky-max', 'SkyMax'], ['tower-of-david', 'Tower of David'],
+      ['partner-tv', 'Partner TV'], ['national-library-of-israel', 'National Library of Israel'], ['interactive-elections-kan-11', 'Kan 11 Elections'],
+      ['google-shopping-il', 'Google Shopping'], ['ten-facts-kan-11', 'Kan 11: 10 Facts'], ['sodastream', 'SodaStream'],
+    ];
+    const rod = document.createElement('i'); rod.className = 'rod'; rod.setAttribute('aria-hidden', 'true'); stage.appendChild(rod);
+    const H = WORK.map(([slug, name], i) => {
+      const a = document.createElement('a');
+      a.className = 'hang'; a.href = '/work/' + slug + '.html'; a.draggable = false;
+      a.innerHTML = '<svg class="hanger" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M50 9V15L4 33H96L50 15" vector-effect="non-scaling-stroke"/><path d="M50 9C50 2 59 2 59 6" vector-effect="non-scaling-stroke"/></svg>'
+        + '<span class="card"><img src="/assets/board/rail/' + slug + '.webp" alt="" loading="lazy" draggable="false"></span><span class="name">' + name + '</span>';
+      stage.appendChild(a);
+      return { a, i, th: 0, w: 0, stiff: 34 + (i * 7 % 5) * 3 };
+    });
+
+    let W = 0, cw = 100, step = 120, L = 1;
+    const size = () => {
+      W = stage.clientWidth; const h = stage.clientHeight;
+      cw = Math.min(h * .6 * .75, W * .56); step = cw * 1.16; L = step * H.length;
+      stage.style.setProperty('--cw', cw.toFixed(1) + 'px');
+    };
+    new ResizeObserver(size).observe(stage); size();
+
+    let x = 0, v = 0, pv = 0, held = false, dragged = false, startX = 0, lastX = 0, lastT = 0, over = false, id = 0;
+    x = -step * .35;
+    stage.addEventListener('pointerdown', (e) => { held = true; dragged = false; startX = lastX = e.clientX; lastT = performance.now(); v = 0; id = e.pointerId; });
+    stage.addEventListener('pointermove', (e) => {
+      over = true;
+      if (!held) return;
+      const dx = e.clientX - lastX, now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
+      if (!dragged && Math.abs(e.clientX - startX) > 6) { dragged = true; stage.classList.add('held'); try { stage.setPointerCapture(id); } catch (_) {} }
+      if (dragged) { x += dx; v = v * .4 + (dx / dt) * .6; }
+      lastX = e.clientX; lastT = now;
+    });
+    const up = () => { if (!held) return; held = false; stage.classList.remove('held'); if (performance.now() - lastT > 90) v = 0; v = clamp(v, -2600, 2600); };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('pointerleave', () => { over = false; });
+    stage.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    H.forEach((h) => {
+      h.a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !held) h.w += (Math.random() < .5 ? -1 : 1) * .5; });
+      h.a.addEventListener('focus', () => { const at = ((h.i * step + x) % L + L) % L; x += W / 2 - cw / 2 - at; v = 0; });     /* by keyboard: bring it to the middle */
+    });
+
+    whileSeen(stage, (t, dt) => {
+      if (!held) {
+        x += v * dt; v *= Math.pow(.2, dt);
+        if (!calm && !over && Math.abs(v) < 30) x -= 22 * dt;                            /* left alone it drifts along */
+      }
+      const vel = dragged || !held ? v : 0, acc = dt ? (vel - pv) / dt : 0; pv = vel;
+      for (const h of H) {
+        const px = ((h.i * step + x) % L + L) % L - step;
+        if (!calm) {
+          h.w += (-h.stiff * h.th - 3.4 * h.w - acc * .00042) * dt;
+          h.th = clamp(h.th + h.w * dt, -.6, .6);
         }
+        h.a.style.transform = `translate3d(${px.toFixed(1)}px,0,0) rotate(${(h.th + (calm ? 0 : Math.sin(t * .9 + h.i * 1.7) * .012)).toFixed(4)}rad)`;
       }
     })();
   }
-  document.querySelectorAll('[data-blocks]').forEach(blocks);
+  document.querySelectorAll('[data-rail]').forEach(rail);
+
+
+  /* ============================================================
+     Tomo: stickers.
+     The five felt characters again, die-cut. Take one from the sheet and put it anywhere on the table:
+     it stays where you leave it, over whatever is under it, and can be picked up again.
+     Dropped back on the sheet, or double-clicked, it is gone.
+     ============================================================ */
+  function stickers(sheet) {
+    const stage = sheet.closest('.stage');
+    const layer = document.createElement('div'); layer.className = 'stuck'; document.body.appendChild(layer);
+    const MAX = 24, all = [];
+    const build = (felt) => {
+      const s = document.createElement('span'); s.className = 'stk';
+      const inn = document.createElement('span'); inn.className = 'stk-in';
+      const body = felt.querySelector('.body').cloneNode(); body.className = 'b'; body.removeAttribute('loading'); body.draggable = false;
+      const gaze = document.createElement('span'); gaze.className = 'gaze';
+      const eyes = felt.querySelector('.eyes-open').cloneNode(true); eyes.style.opacity = 1; eyes.style.transform = '';
+      eyes.querySelectorAll('img').forEach((im) => { im.draggable = false; });
+      gaze.appendChild(eyes); inn.append(body, gaze); s.appendChild(inn);
+      return s;
+    };
+    const kinds = [...stage.querySelectorAll('.tomo .felt')];
+    if (!kinds.length) return;
+
+    const place = (s, pageX, pageY) => {                                         /* x as a share of the page's width, so it holds when the window changes */
+      s.style.left = (pageX / document.documentElement.clientWidth * 100).toFixed(3) + '%';
+      s.style.top = pageY.toFixed(1) + 'px';
+    };
+    const put = (kind, pageX, pageY, rot) => {
+      const s = build(kinds[kind]); s.classList.add('on-table');
+      const st = { s, rot: rot == null ? (Math.random() - .5) * 26 : rot, tilt: 0, vt: 0, held: false };
+      s.firstChild.style.setProperty('--rot', st.rot.toFixed(1) + 'deg');
+      place(s, pageX, pageY); layer.appendChild(s); all.push(st);
+      if (all.length > MAX) all.shift().s.remove();
+      s.addEventListener('pointerdown', (e) => grab(st, e));
+      s.addEventListener('dblclick', () => remove(st));
+      return st;
+    };
+    const remove = (st) => { st.s.classList.add('gone'); setTimeout(() => st.s.remove(), 220); const i = all.indexOf(st); if (i >= 0) all.splice(i, 1); };
+
+    let cur = null, lastX = 0, lastT = 0, raf = 0;
+    const grab = (st, e) => {
+      e.preventDefault(); e.stopPropagation();
+      cur = st; st.held = true; lastX = e.clientX; lastT = performance.now();
+      st.s.classList.add('held'); layer.appendChild(st.s);
+      try { st.s.setPointerCapture(e.pointerId); } catch (_) {}
+      const move = (ev) => {
+        place(st.s, ev.clientX + scrollX, ev.clientY + scrollY);
+        const now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
+        st.vt += clamp((ev.clientX - lastX) / dt * .012, -30, 30) - st.tilt * .2;       /* it trails behind the hand */
+        lastX = ev.clientX; lastT = now;
+        if (!raf) raf = requestAnimationFrame(sway);
+      };
+      const drop = (ev) => {
+        st.s.removeEventListener('pointermove', move); st.s.removeEventListener('pointerup', drop); st.s.removeEventListener('pointercancel', drop);
+        st.held = false; cur = null; st.s.classList.remove('held');
+        const r = sheet.getBoundingClientRect();
+        if (ev.type === 'pointerup' && ev.clientX > r.left - 8 && ev.clientX < r.right + 8 && ev.clientY > r.top - 8 && ev.clientY < r.bottom + 8) { remove(st); return; }
+        st.rot = clamp(st.rot + st.tilt * .5, -24, 24);
+        st.s.firstChild.style.setProperty('--rot', st.rot.toFixed(1) + 'deg');
+        st.s.classList.remove('slap'); void st.s.offsetWidth; st.s.classList.add('slap');
+        if (!raf) raf = requestAnimationFrame(sway);
+      };
+      st.s.addEventListener('pointermove', move); st.s.addEventListener('pointerup', drop); st.s.addEventListener('pointercancel', drop);
+      place(st.s, e.clientX + scrollX, e.clientY + scrollY);
+    };
+    const sway = () => {
+      raf = 0; let alive = false;
+      for (const st of all) {
+        if (calm) { st.tilt = st.vt = 0; }
+        st.vt += (-st.tilt * 160 - st.vt * 14) / 60; st.tilt += st.vt / 60;
+        if (Math.abs(st.tilt) > .05 || Math.abs(st.vt) > .5 || st.held) alive = true; else st.tilt = st.vt = 0;
+        st.s.firstChild.style.setProperty('--tilt', st.tilt.toFixed(2) + 'deg');
+      }
+      if (alive) raf = requestAnimationFrame(sway);
+    };
+
+    /* the sheet: one of each, always there to take */
+    kinds.forEach((felt, i) => {
+      const src = build(felt); src.classList.add('src'); src.setAttribute('role', 'button'); src.setAttribute('aria-label', 'Take a Tomo sticker');
+      src.firstChild.style.setProperty('--rot', ((i % 2 ? 1 : -1) * (4 + i * 2)) + 'deg');
+      src.addEventListener('pointerdown', (e) => { const st = put(i, e.clientX + scrollX, e.clientY + scrollY); grab(st, e); });
+      sheet.appendChild(src);
+    });
+
+    /* two already on the table, so it is plain that they go anywhere */
+    const first = () => {
+      const r = stage.getBoundingClientRect(); if (!r.width) return;
+      const wide = document.documentElement.clientWidth > 760;
+      if (wide) { put(2, r.left + scrollX - 40, r.top + scrollY + 64, -13); put(4, r.right + scrollX + 5, r.bottom + scrollY - 72, 11); }
+      else put(2, r.right + scrollX - 30, r.top + scrollY - 30, 12);
+    };
+    if (document.readyState === 'complete') first(); else addEventListener('load', first);
+  }
+  document.querySelectorAll('[data-stickers]').forEach(stickers);
 
 
   /* ============================================================

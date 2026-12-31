@@ -232,36 +232,73 @@ a.verb:hover{opacity:.5}
 .mark13.held, .mark13.held .piece{cursor:grabbing}
 .mark13 .hint{color:#fff}
 
-/* ---------- Riddle: blocks with weight, on the brand's sky ---------- */
-.blocks{--u:50px; background:linear-gradient(#7ccfe2 0%,#a3e0ec 93.9%,#c3edf4 94%); touch-action:pan-y}
-.blk{position:absolute; left:0; top:0; z-index:1; cursor:grab; touch-action:none; will-change:transform}
-.blk.held{cursor:grabbing}
-.blk .body{
-  position:absolute; inset:0; border-radius:calc(var(--u)*.07); background:var(--k); transform-origin:50% 100%;
-  box-shadow:inset 0 calc(var(--u)*.1) 0 rgba(255,255,255,.22), inset 0 calc(var(--u)*-.12) 0 rgba(0,0,0,.14), inset calc(var(--u)*-.08) 0 0 rgba(0,0,0,.07);
-  transition:transform .25s var(--out), filter .25s var(--out);
-}
-.blk.held .body{transform:scale(1.05) rotate(-2.5deg); filter:drop-shadow(0 calc(var(--u)*.2) calc(var(--u)*.18) rgba(8,60,90,.3))}
-.blk.land .body{animation:blk-land .34s var(--out)}
-@keyframes blk-land{0%{transform:scale(1.08,.88)}55%{transform:scale(.98,1.04)}100%{transform:none}}
+/* ---------- Riddle: one of the games as an object, built of boxes in CSS 3D ---------- */
+.turn3d{--u:40px; background:linear-gradient(#7ccfe2 0%,#a3e0ec 81.9%,#c3edf4 82%); perspective:900px; cursor:grab; touch-action:pan-y}
+.turn3d.held{cursor:grabbing}
+.turn3d .obj{position:absolute; left:50%; top:47%; width:0; height:0; transform-style:preserve-3d; will-change:transform}
+.pc{position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d; --W:calc(var(--w)*var(--u)); --H:calc(var(--h)*var(--u)); --D:calc(var(--d)*var(--u))}
+.pc > i{position:absolute; display:block; background:var(--k); backface-visibility:hidden; border-radius:calc(var(--u)*.05)}
+.pc .f,.pc .k{width:var(--W); height:var(--H); left:calc(var(--W)/-2); top:calc(var(--H)/-2)}
+.pc .r,.pc .l{width:var(--D); height:var(--H); left:calc(var(--D)/-2); top:calc(var(--H)/-2)}
+.pc .t,.pc .o{width:var(--W); height:var(--D); left:calc(var(--W)/-2); top:calc(var(--D)/-2)}
+.pc .f{transform:translateZ(calc(var(--D)/2))}
+.pc .k{transform:rotateY(180deg) translateZ(calc(var(--D)/2)); filter:brightness(.8)}
+.pc .r{transform:rotateY(90deg) translateZ(calc(var(--W)/2)); filter:brightness(.84)}
+.pc .l{transform:rotateY(-90deg) translateZ(calc(var(--W)/2)); filter:brightness(.9)}
+.pc .t{transform:rotateX(90deg) translateZ(calc(var(--H)/2)); filter:brightness(1.13) saturate(.92)}
+.pc .o{transform:rotateX(-90deg) translateZ(calc(var(--H)/2)); filter:brightness(.6)}
 .k-y{--k:#ffd60a} .k-r{--k:#ea2330} .k-b{--k:#1b2fb5} .k-c{--k:#27b4ea}
-.blk .eye{position:absolute; top:36%; left:26%; width:calc(var(--u)*.13); height:calc(var(--u)*.13); border-radius:50%; background:#161616; transform:translate(var(--ex,0px),var(--ey,0px)); animation:blk-blink 5.2s infinite}
-.blk .eye + .eye{left:58%; animation-delay:0s}
-.blk:nth-child(odd) .eye{animation-duration:6.7s}
+.pc .eye{position:absolute; top:36%; left:26%; width:calc(var(--u)*.14); height:calc(var(--u)*.14); border-radius:50%; background:#161616; animation:blk-blink 5.2s infinite}
+.pc .eye + .eye{left:58%}
+.pc:nth-child(odd) .eye{animation-duration:6.7s}
 @keyframes blk-blink{0%,95%,100%{scale:1 1}97.5%{scale:1 .12}}
-/* the long yellow one has a snout at its end, the long blue one a pair of ears */
+/* the long yellow one has a snout at its end, the long blue one a pair of ears, the small yellow one a comb */
 .f-snout .eye{left:66%} .f-snout .eye + .eye{left:82%}
-.f-snout .body::after{content:""; position:absolute; right:calc(var(--u)*-.1); top:52%; width:calc(var(--u)*.2); height:calc(var(--u)*.3); border-radius:calc(var(--u)*.06); background:#e9bd00}
+.f-snout .f::after{content:""; position:absolute; right:calc(var(--u)*-.1); top:52%; width:calc(var(--u)*.2); height:calc(var(--u)*.3); border-radius:calc(var(--u)*.06); background:#e9bd00}
 .f-ears .eye{left:10%} .f-ears .eye + .eye{left:27%}
-.f-ears .body::before,.f-ears .body::after{content:""; position:absolute; top:calc(var(--u)*-.34); left:9%; width:calc(var(--u)*.15); height:calc(var(--u)*.42); border-radius:99px 99px 0 0; background:#fff; z-index:-1}
-.f-ears .body::after{left:24%; top:calc(var(--u)*-.28)}
-.f-comb .body::before{content:""; position:absolute; top:calc(var(--u)*-.14); left:38%; width:calc(var(--u)*.26); height:calc(var(--u)*.16); border-radius:99px 99px 0 0; background:#27b4ea}
+.f-ears .f::before,.f-ears .f::after{content:""; position:absolute; top:calc(var(--u)*-.38); left:9%; width:calc(var(--u)*.15); height:calc(var(--u)*.42); border-radius:99px 99px 0 0; background:#fff}
+.f-ears .f::after{left:24%; top:calc(var(--u)*-.3); height:calc(var(--u)*.34)}
+.f-comb .f::before{content:""; position:absolute; top:calc(var(--u)*-.14); left:38%; width:calc(var(--u)*.26); height:calc(var(--u)*.16); border-radius:99px 99px 0 0; background:#27b4ea}
+.turn3d .shade{position:absolute; left:50%; top:76%; width:calc(var(--u)*4.6); height:calc(var(--u)*.9); border-radius:50%; background:radial-gradient(closest-side,rgba(8,70,100,.3),rgba(8,70,100,0)); pointer-events:none}
 .cloud{position:absolute; width:calc(var(--u)*2.3); height:calc(var(--u)*.78); border-radius:99px; background:#fff; pointer-events:none; animation:cloud 46s ease-in-out infinite alternate}
 .cloud::before,.cloud::after{content:""; position:absolute; background:#fff; border-radius:50%}
 .cloud::before{width:44%; height:125%; left:14%; top:-58%}
 .cloud::after{width:36%; height:96%; left:48%; top:-36%}
-.c1{left:7%; top:20%} .c2{left:70%; top:12%; scale:.7; animation-duration:64s}
+.c1{left:5%; top:22%} .c2{left:70%; top:13%; scale:.7; animation-duration:64s}
 @keyframes cloud{from{translate:-14% 0}to{translate:18% 0}}
+
+/* ---------- the rail: projects on hangers ---------- */
+.rail{--cw:120px; background:#eceae3; cursor:grab; touch-action:pan-y}
+.rail.held{cursor:grabbing}
+.rail .rod{position:absolute; left:0; right:0; top:11%; height:3px; margin-top:-1px; background:var(--ink)}
+.hang{position:absolute; left:0; top:11%; width:var(--cw); display:block; transform-origin:50% 0; will-change:transform; -webkit-user-drag:none; cursor:inherit}
+.hang:focus-visible{outline:none}
+.hanger{display:block; width:100%; height:calc(var(--cw)*.34); margin-top:calc(var(--cw)*-.05); overflow:visible}
+.hanger path{fill:none; stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.hang .card{display:block; width:100%; aspect-ratio:3 / 4; margin-top:-1px; background:var(--tile); overflow:hidden; box-shadow:0 16px 22px -16px rgba(17,17,17,.5); transition:transform .35s var(--out), box-shadow .35s var(--out)}
+.hang .card img{width:100%; height:100%; object-fit:cover; pointer-events:none}
+.hang .name{display:block; padding-top:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hang:hover .card,.hang:focus-visible .card{transform:translateY(-7px) scale(1.035); box-shadow:0 26px 26px -18px rgba(17,17,17,.55)}
+.rail.held .hang .card{transform:none}
+
+/* ---------- Tomo: stickers that go anywhere on the table ---------- */
+.sheet{position:absolute; right:12px; top:8px; z-index:2; display:flex; align-items:center; gap:5px}
+.sheet-l{opacity:.5; margin-right:8px; color:#2F2B26}
+.stk{position:absolute; width:var(--sz,84px); height:var(--sz,84px); margin:calc(var(--sz,84px)/-2) 0 0 calc(var(--sz,84px)/-2); cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none}
+.sheet .stk{position:relative; margin:0; --sz:46px}
+.stk-in{
+  position:absolute; inset:0; transform:rotate(calc(var(--rot,0deg) + var(--tilt,0deg))); transition:scale .25s var(--out);
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(20,16,12,.3));
+}
+.stk-in .b{display:block; width:100%; height:100%}
+.sheet .stk:hover .stk-in{scale:1.14}
+.stk.held{cursor:grabbing}
+.stk.held .stk-in{scale:1.16; filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 14px 12px rgba(20,16,12,.3))}
+.stk.slap .stk-in{animation:stk-slap .32s var(--out)}
+@keyframes stk-slap{0%{scale:1.16}55%{scale:.94}100%{scale:1}}
+.stk.gone{opacity:0; scale:.6; transition:opacity .2s, scale .2s}
+.stuck{position:absolute; left:0; top:0; width:100%; height:0; z-index:30}
+.stuck .stk{--sz:clamp(64px,6.4vw,104px)}
 
 /* ---------- Amdocs: the film's pinball table ---------- */
 .pinball{background:#060504; touch-action:pan-y; cursor:pointer}
@@ -272,13 +309,16 @@ a.verb:hover{opacity:.5}
 
 @media(max-width:760px){
   .mark13{aspect-ratio:3 / 2}
-  .blocks{aspect-ratio:4 / 3}
+  .turn3d{aspect-ratio:4 / 3}
+  .rail{aspect-ratio:4 / 5}
+  .sheet-l{display:none}
+  .sheet .stk{--sz:34px}
   .pinball{aspect-ratio:1600 / 867}
 }
 @media(prefers-reduced-motion:reduce){
   .js .board .tile{transition:none}
   [data-tilt] .stage{transform:none}
-  .cloud,.blk .eye{animation:none}
+  .cloud,.pc .eye,.stk.slap .stk-in{animation:none}
 }
 
 /* between a phone and a desk the rows get taller, so the small tiles keep room to play */
